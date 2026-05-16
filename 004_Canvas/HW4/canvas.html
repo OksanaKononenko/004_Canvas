@@ -1,0 +1,416 @@
+ 
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canvas Grid Figure</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #ececec;
+      font-family: Arial, sans-serif;
+    }
+
+    canvas {
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="canvas-grid" width="500" height="500"></canvas>
+
+  <canvas id="smileyCanvas" width="300" height="300" style="border:1px solid #ccc;"></canvas>
+
+  <canvas id="flagCanvas" width="400" height="300" style="border:1px solid #ccc; background-color: #f9f9f9;"></canvas>
+ <!-- Canvas для малювання   -->
+<canvas id="flagCanvasAnim" width="1100" height="740"
+style="border:1px solid #ccc; background:#f9f9f9;"></canvas>
+    <script>
+     "use strict";   
+      
+//  -----------------------------------------------------------------
+    const canvas1 = document.getElementById("canvas-grid");   // * Створює `<canvas>`.
+    const ctx1 = canvas1.getContext("2d");
+// * Малює квадратну сітку.
+
+    // параметри сітки
+    const startX = 20;
+    const startY = 20;
+    const size = 460;
+    const step = 10;
+
+    ctx1.strokeStyle = "#555";
+    ctx1.lineWidth = 1;
+
+    // вертикальні лінії
+    for (let x = startX; x <= startX + size; x += step) {  // * Використовує цикли `for` для вертикальних і горизонтальних ліній.
+      ctx1.beginPath();
+      ctx1.moveTo(x, startY);
+      ctx1.lineTo(x, startY + size);
+      ctx1.stroke();
+    }
+
+    // горизонтальні лінії
+    
+    for (let y = startY; y <= startY + size; y += step) {
+      ctx1.beginPath();
+      ctx1.moveTo(startX, y);
+      ctx1.lineTo(startX + size, y);
+      ctx1.stroke();
+    }
+// -------------------
+
+  const canvas2 = document.getElementById('smileyCanvas');
+        const ctx2 = canvas2.getContext('2d');
+
+        // 1. Обличчя (жовте коло)
+        ctx2.beginPath();
+        ctx2.arc(150, 150, 100, 0, Math.PI * 2, true); 
+        ctx2.fillStyle = '#FFD700'; // золотистий/жовтий колір
+        ctx2.fill();
+        ctx2.lineWidth = 3;
+        ctx2.strokeStyle = '#333';
+        ctx2.stroke();
+
+        // 2. Ліве око
+        ctx2.beginPath();
+        ctx2.arc(110, 120, 12, 0, Math.PI * 2, true);
+        ctx2.fillStyle = '#333';
+        ctx2.fill();
+
+        // 3. Праве око
+        ctx2.beginPath();
+        ctx2.arc(190, 120, 12, 0, Math.PI * 2, true);
+        ctx2.fillStyle = '#333';
+        ctx2.fill();
+
+        // 4. Посмішка (дуга)
+        ctx2.beginPath();
+        // arc(x, y, radius, startAngle, endAngle, counterclockwise)
+        ctx2.arc(150, 160, 50, 0, Math.PI, false); // Малюємо півколо знизу
+        ctx2.lineWidth = 4;
+        ctx2.strokeStyle = '#333';
+        ctx2.stroke();
+    // -------------------
+const canvas3 = document.getElementById('flagCanvas');
+        const ctx3 = canvas3.getContext('2d');
+
+        // Малюємо основу прапора (дві червоні смуги по боках і біла по центру)
+        // Ліва червона смуга
+        ctx3.fillStyle = '#FF0000';
+        ctx3.fillRect(50, 50, 60, 160);
+
+        // Середня біла смуга
+        ctx3.fillStyle = '#FFFFFF';
+        ctx3.fillRect(110, 50, 120, 160);
+
+        // Права червона смуга
+        ctx3.fillStyle = '#FF0000';
+        ctx3.fillRect(230, 50, 60, 160);
+
+        // Контур навколо всього прапора для чіткості
+        ctx3.strokeStyle = '#FF0000';
+        ctx3.lineWidth = 1;
+        ctx3.strokeRect(50, 50, 240, 160);
+
+        // Малюємо кленовий лист по центру білої смуги (x: 170, y: 130)
+        ctx3.fillStyle = '#FF0000';
+        ctx3.beginPath();
+        
+        // Починаємо з ніжки листа
+        ctx3.moveTo(167, 180);
+        ctx3.lineTo(167, 155);
+        
+        // Ліва нижня частина
+        ctx3.lineTo(140, 160);
+        ctx3.lineTo(145, 145);
+        ctx3.lineTo(125, 135);
+        ctx3.lineTo(145, 130);
+        ctx3.lineTo(135, 110);
+        
+        // Ліва верхня частина та бічні зубці
+        ctx3.lineTo(155, 118);
+        ctx3.lineTo(150, 95);
+        ctx3.lineTo(162, 102);
+        
+        // Центральний верхній зубець
+        ctx3.lineTo(170, 75); // Вершина
+        ctx3.lineTo(178, 102);
+        
+        // Права верхня частина
+        ctx3.lineTo(190, 95);
+        ctx3.lineTo(185, 118);
+        ctx3.lineTo(205, 110);
+        
+        // Права нижня частина
+        ctx3.lineTo(195, 130);
+        ctx3.lineTo(215, 135);
+        ctx3.lineTo(195, 145);
+        ctx3.lineTo(200, 160);
+        
+        // Повернення до ніжки
+        ctx3.lineTo(173, 155);
+        ctx3.lineTo(173, 180);
+        
+        ctx3.closePath();
+        ctx3.fill();
+
+// -------------------------------------------------------------------------------------------------------------------
+  // Отримуємо canvas по id
+const canvas = document.getElementById("flagCanvasAnim");
+
+// Створюємо 2D-контекст для малювання
+const ctx = canvas.getContext("2d");
+
+// Координата X початку прапора
+const flagX = 100;
+
+// Координата Y початку прапора
+const flagY = 100;
+
+// Ширина прапора
+const W = 900;
+
+// Висота прапора
+const H = 500;
+
+// Координата завершення лівої червоної смуги
+const x1 = flagX + W * 0.25;
+
+// Координата початку правої червоної смуги
+const x2 = flagX + W * 0.75;
+
+// Амплітуда хвилі (висота хвилі)
+const amp = 30;
+
+// Частота хвилі
+const freq = 0.01;
+
+// ===== ФУНКЦІЯ ХВИЛІ =====
+
+// Функція створення хвилястої лінії
+function wave(x, yOffset = 0) {
+
+    // Повертає координату Y з ефектом хвилі
+    return flagY + yOffset + Math.sin((x - flagX) * freq) * amp;
+}
+
+// ===== ФУНКЦІЯ МАЛЮВАННЯ СМУГИ =====
+
+// Функція малювання однієї смуги прапора
+function drawStrip(xStart, xEnd, color) {
+
+    // Колір заливки
+    ctx.fillStyle = color;
+
+    // Початок нового контуру
+    ctx.beginPath();
+
+    // Малюємо верхню хвилясту лінію
+    for (let i = 0; i <= 40; i++) {
+
+        // Поточна координата X
+        const x = xStart + (xEnd - xStart) * (i / 40);
+
+        // Поточна координата Y
+        const y = wave(x, 0);
+
+        // Якщо перша точка → moveTo, інакше → lineTo
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+
+    // Малюємо нижню хвилясту лінію
+    for (let i = 40; i >= 0; i--) {
+
+        // Поточна координата X
+        const x = xStart + (xEnd - xStart) * (i / 40);
+
+        // Нижня координата Y
+        const y = wave(x, H);
+
+        // Лінія до точки
+        ctx.lineTo(x, y);
+    }
+
+    // Закриваємо контур
+    ctx.closePath();
+
+    // Заповнюємо фігуру кольором
+    ctx.fill();
+}
+
+// ===== МАЛЮВАННЯ ПРАПОРА =====
+
+// Ліва червона смуга
+drawStrip(flagX, x1, "#FF0000");
+
+// Центральна біла смуга
+drawStrip(x1, x2, "#FFFFFF");
+
+// Права червона смуга
+drawStrip(x2, flagX + W, "#FF0000");
+
+
+// =====================
+// КЛЕНОВИЙ ЛИСТ
+// =====================
+
+// Центр листка по X
+const cx = flagX + W / 8;
+
+// Центр листка по Y
+const cy = flagY - H / 9;
+
+// Зберігаємо поточний стан canvas
+ctx.save();
+
+// Переміщуємо систему координат  сам малюнок зміщується в центр білої смуги завдяки ctx.translate(cx, cy).
+ctx.translate(cx, cy);
+
+// Масштабуємо листок (збільшуємо в 2 рази) застосовано масштаб ctx.scale(2, 2), усі ці координати множаться на 2,
+ctx.scale(2, 2);
+
+// ==========================================
+// Малювання кленового листа
+// ==========================================
+
+// Колір листка.   не малює нічого на екрані, вона лише встановлює колір для майбутньої заливки (ctx.fill()), яка виконається наприкінці.
+ctx.fillStyle = '#FF0000';
+
+// Початок нового контуру. Цей метод каже браузеру: «Зараз ми починаємо малювати абсолютно нову фігуру з нуля».  
+ctx.beginPath();
+
+// Нижня ліва частина.  переносимо олівець у повітрі в точку з координатами X=167 та Y=185.
+ctx.moveTo(167, 185);
+
+// Стебло вгору . lineTo саме малює лінію. Оскільки координата х в обох точках однакова ($167$), а координата $Y$ зменшилася з $185$ до $160$, олівець рухається строго вгору на 25 пікселів. Це ліва вертикальна межа стебла листа.
+ctx.lineTo(167, 160);
+
+// Лівий нижній зубець. інші команди lineTo, які обходять увесь лист по контуру (вгору, роблять зубці, спускаються праворуч) і повертаються до правої частини стебла, замикаючи фігуру.
+ctx.lineTo(140, 165);
+
+ctx.lineTo(145, 150);
+
+ctx.lineTo(125, 140);
+
+// Лівий середній зубець
+ctx.lineTo(145, 135);
+
+ctx.lineTo(135, 115);
+
+ctx.lineTo(155, 123);
+
+// Лівий верхній зубець
+ctx.lineTo(150, 100);
+
+ctx.lineTo(162, 107);
+
+// Верхній пік листка
+ctx.lineTo(170, 80);
+
+// Правий верхній зубець
+ctx.lineTo(178, 107);
+
+ctx.lineTo(190, 100);
+
+ctx.lineTo(185, 123);
+
+// Правий середній зубець
+ctx.lineTo(205, 115);
+
+ctx.lineTo(195, 135);
+
+ctx.lineTo(215, 140);
+
+// Правий нижній зубець
+ctx.lineTo(195, 150);
+
+ctx.lineTo(200, 165);
+
+// Повернення до стебла
+ctx.lineTo(173, 160);
+
+ctx.lineTo(173, 185);
+
+// Закриття контуру
+ctx.closePath();
+
+// Заливка листка
+ctx.fill();
+
+// Повертаємо попередній стан canvas Обов'язково повертаємо глобальну сітку  координат до початкового стану, щоб наступні малювання не були зміщені та масштабовані. Якщо цього не зробити, то всі наступні команди малювання будуть виконуватися в тій же трансформованій системі координат, що може призвести до неправильного розташування та розміру інших елементів на прапорі.
+ctx.restore();
+
+
+// ===== СВІТЛО І ТІНЬ =====
+
+// Створення горизонтального градієнта
+const grad = ctx.createLinearGradient(flagX, 0, flagX + W, 0);
+
+// Темна область
+grad.addColorStop(0, "rgba(0,0,0,0.25)");
+
+// Світла область
+grad.addColorStop(0.3, "rgba(255,255,255,0.15)");
+
+// Середня тінь
+grad.addColorStop(0.5, "rgba(0,0,0,0.2)");
+
+// Ще одна світла зона
+grad.addColorStop(0.7, "rgba(255,255,255,0.12)");
+
+// Права темна зона
+grad.addColorStop(1, "rgba(0,0,0,0.3)");
+
+// Встановлюємо градієнт як заливку
+ctx.fillStyle = grad;
+
+// Початок нового контуру
+ctx.beginPath();
+
+// ===== Верхня хвиля =====
+for (let i = 0; i <= 100; i++) {
+
+    // Поточна координата X
+    const x = flagX + (W * i / 100);
+
+    // Верхня хвиля
+    const y = wave(x, 0);
+
+    // Перша точка або лінія
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+}
+
+// ===== Нижня хвиля =====
+for (let i = 100; i >= 0; i--) {
+
+    // Поточна координата X
+    const x = flagX + (W * i / 100);
+
+    // Нижня хвиля
+    const y = wave(x, H);
+
+    // Малювання лінії
+    ctx.lineTo(x, y);
+}
+
+// Закриваємо контур
+ctx.closePath();
+
+// Заповнюємо градієнтом
+ctx.fill();
+
+
+
+  </script>
+
+</body>  
+</html> 

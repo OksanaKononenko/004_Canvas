@@ -1,0 +1,37 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+    <title>LinearGradient</title>
+    <script>
+        window.addEventListener("load", init, false);
+
+        function init() {
+            let canvas = document.getElementById("canvas");
+            let context = canvas.getContext("2d");
+            // Створення об'єкта градієнта та вказівка початкової та кінцевої точки осі градієнта
+            let gradient = context.createLinearGradient(0, 0, 270, 0);
+            // Додавання кольору та зміщення позиції зупинки кольору
+            gradient.addColorStop(0, "black");
+            gradient.addColorStop(0.35, "blue");
+            gradient.addColorStop(0.8, "red");
+            gradient.addColorStop(1, "gold");
+            // Встановлення об'єкта градієнта як колір заливки контексту
+            context.fillStyle = gradient;
+            context.fillRect(0, 0, 300, 300);
+        }
+    </script>
+    <style>
+        canvas {
+            border: 3px solid black;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas" height="600" width="600">
+        Ваш браузер не підтримує елемент <i>Canvas</i>
+    </canvas>
+</body>
+
+</html>

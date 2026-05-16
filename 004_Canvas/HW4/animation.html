@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>3D Прапор Канади з картинки</title>
+    <style>
+        body {
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        canvas {
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="flagCanvas" width="1000" height="700"></canvas>
+
+<script>
+"use strict";
+
+const canvas = document.getElementById("flagCanvas");
+const ctx = canvas.getContext("2d");
+
+// Завантажуємо зображення прапора
+const img = new Image();
+
+img.src = '1.jpeg'; //  ШЛЯХ ДО СВОЄЇ КАРТИНКИ (наприклад, 'flag.png' або URL)
+
+// Параметри розташування та розміру прапора на екрані
+const flagX = 150;
+const flagY = 150;
+const flagW = 700;
+const flagH = 400;
+
+// Параметри 3D хвилі
+const amp = 25;       // Висота хвиль (амплітуда)
+const freq = 0.015;   // Щільність хвиль (частота)
+let speed = 0.08;     // Швидкість руху вітру
+let time = 0;         // Лічильник часу для анімації
+
+img.onload = function() {
+    // Запускаємо анімацію, коли картинка повністю завантажиться
+    animate();
+};
+
+function animate() {
+    // Очищаємо канвас перед кожним новим кадром
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    time += speed; // Рухаємо хвилю вперед
+
+    // Малюємо прапор, нарізаючи його на вертикальні смужки шириною в 1 піксель
+    for (let i = 0; i < flagW; i++) {
+        // Поточна координата X на канвасі
+        const x = flagX + i;
+        
+        // Математика хвилі: додаємо time, щоб синусоїда рухалася
+        const yOffset = Math.sin((i * freq) - time) * amp;
+        const y = flagY + yOffset;
+
+        // Вирізаємо смужку шириною 1px з оригінальної картинки і малюємо її зі зсувом по Y
+        // ctxt.drawImage(image, sx, sy, sw, sh, dx, dy, dw, dh)
+        ctx.drawImage(
+            img, 
+            (i / flagW) * img.width, 0,           // Звідки беремо на картинці (X, Y)
+            img.width / flagW, img.height,        // Яку ширину/висоту вирізаємо
+            x, y,                                 // Куди малюємо на канвасі (X, Y)
+            1, flagH                              // Розмір розтягування на канвасі
+        );
+    }
+
+    // НАКЛАДАННЯ 3D СВІТЛОТІНІ
+    // Створюємо градієнт, який рухається синхронно із хвилями прапора
+    const grad = ctx.createLinearGradient(flagX, 0, flagX + flagW, 0);
+    
+    // Кількість точок для градієнта (чим більше, тим точніша тінь на вигинах)
+    const totalStops = 20; 
+    for (let i = 0; i <= totalStops; i++) {
+        const ratio = i / totalStops;
+        // Рахуємо, де саме зараз вершина або низина хвилі в цій точці градієнта
+        const waveValue = Math.sin((ratio * flagW * freq) - time);
+        
+        // Якщо waveValue близьке до 1 — це вигин до світла (робимо білий відблиск)
+        // Якщо близьке до -1 — це затінок (робимо чорну напівпрозору тінь)
+        if (waveValue > 0) {
+            // Світла сторона хвилі
+            const alpha = waveValue * 0.12; 
+            grad.addColorStop(ratio, `rgba(255, 255, 255, ${alpha})`);
+        } else {
+            // Тіньова сторона хвилі
+            const alpha = Math.abs(waveValue) * 0.22;
+            grad.addColorStop(ratio, `rgba(0, 0, 0, ${alpha})`);
+        }
+    }
+
+    // Малюємо маску світлотіні поверх прапора, повторюючи його хвилясту форму
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    
+    // Верхній край прапора
+    for (let i = 0; i <= 100; i++) {
+        const x = flagX + (flagW * i / 100);
+        const y = flagY + Math.sin(((flagW * i / 100) * freq) - time) * amp;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    // Нижній край прапора
+    for (let i = 100; i >= 0; i--) {
+        const x = flagX + (flagW * i / 100);
+        const y = flagY + flagH + Math.sin(((flagW * i / 100) * freq) - time) * amp;
+        ctx.lineTo(x, y);
+    }
+    
+    ctx.closePath();
+    ctx.fill(); // Накладаємо тіні
+
+    // Зациклюємо малювання кадрів
+    requestAnimationFrame(animate);
+}
+</script>
+
+</body>
+</html>

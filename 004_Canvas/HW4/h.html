@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Анімований 3D Прапор Канади</title>
+</head>
+
+<body>
+<canvas id="flagCanvas" width="1300" height="900" style="border:1px solid #ccc; background:#f9f9f9;"></canvas>
+
+<script>
+"use strict";
+
+const canvas = document.getElementById("flagCanvas");
+const ctx = canvas.getContext("2d");
+
+// =====================
+// ПАРАМЕТРИ ПРАПОРА
+// =====================
+const flagX = 200;
+const flagY = 200;
+const W = 900;
+const H = 500;
+
+const x1 = flagX + W * 0.25;
+const x2 = flagX + W * 0.75;
+
+// Параметри хвилі
+const amp = 30;       
+const freq = 0.012;   
+let timeOffset = 0;   
+
+// =====================
+// ФУНКЦІЯ ХВИЛІ
+// =====================
+function wave(x, yOffset = 0) {
+    return flagY + yOffset + Math.sin((x - flagX) * freq - timeOffset) * amp;
+}
+
+// =====================
+// МАЛЮЄМО ОДНУ СМУГУ
+// =====================
+function drawStrip(xStart, xEnd, color) {
+    ctx.beginPath();
+    ctx.fillStyle = color;
+
+    ctx.moveTo(xStart, wave(xStart, 0));
+    const steps = 40;
+    for (let i = 1; i <= steps; i++) {
+        const x = xStart + (xEnd - xStart) * (i / steps);
+        ctx.lineTo(x, wave(x, 0));
+    }
+
+    for (let i = steps; i >= 0; i--) {
+        const x = xStart + (xEnd - xStart) * (i / steps);
+        ctx.lineTo(x, wave(x, H));
+    }
+
+    ctx.closePath();
+    ctx.fill();
+}
+
+// =====================
+// ГОЛОВНИЙ ЦИКЛ АНІМАЦІЇ
+// =====================
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 1. Малюємо кольорові смуги прапора
+    drawStrip(flagX, x1, "#FF0000");
+    drawStrip(x1, x2, "#FFFFFF");
+    drawStrip(x2, flagX + W, "#FF0000");
+
+    // 2. КЛЕНОВИЙ ЛИСТ (ТЕПЕР ОНОВЛЮЄТЬСЯ В ЦИКЛІ)
+    const cx = flagX + W / 2;               // Центр по горизонталі
+    const dynamicCy = wave(cx, H / 2);      // Оновлюємо висоту хвилі в центрі на кожному кадрі!
+
+    ctx.save();
+    ctx.translate(cx, dynamicCy);           // Зсуваємо координати у рухому точку хвилі
+    ctx.scale(2.5, 2.5);
+    ctx.translate(-170, -135);              // Власне центрування малюнка листа
+
+    ctx.fillStyle = '#FF0000';  
+    ctx.beginPath(); 
+    ctx.moveTo(167, 185); ctx.lineTo(167, 160);  
+    ctx.lineTo(140, 165); ctx.lineTo(145, 150); ctx.lineTo(125, 140);   
+    ctx.lineTo(145, 135); ctx.lineTo(135, 115); ctx.lineTo(155, 123);   
+    ctx.lineTo(150, 100); ctx.lineTo(162, 107);  
+    ctx.lineTo(170, 80);  
+    ctx.lineTo(178, 107); ctx.lineTo(190, 100); ctx.lineTo(185, 123);   
+    ctx.lineTo(205, 115); ctx.lineTo(195, 135); ctx.lineTo(215, 140);   
+    ctx.lineTo(195, 150); ctx.lineTo(200, 165); ctx.lineTo(173, 160);   
+    ctx.lineTo(173, 185);  
+    ctx.closePath();
+    ctx.fill(); 
+    ctx.restore();
+
+    // 3. 3D СВІТЛО/ТІНЬ (ПОВНИЙ ПРАПОР)
+    ctx.globalCompositeOperation = "source-atop";
+
+    const grads = ctx.createLinearGradient(flagX, 0, flagX + W, 0);
+    grads.addColorStop(0, "rgba(0,0,0,0.45)");
+    grads.addColorStop(0.28, "rgba(255,255,255,0.25)");
+    grads.addColorStop(0.5, "rgba(0,0,0,0.32)");
+    grads.addColorStop(0.72, "rgba(255,255,255,0.22)");
+    grads.addColorStop(1, "rgba(0,0,0,0.45)");
+
+    ctx.fillStyle = grads;
+    ctx.beginPath();
+
+    for (let i = 0; i <= 100; i++) {
+        const x = flagX + (W * i / 100);
+        if (i === 0) ctx.moveTo(x, wave(x, 0));
+        else ctx.lineTo(x, wave(x, 0));
+    }
+    for (let i = 100; i >= 0; i--) {
+        const x = flagX + (W * i / 100);
+        ctx.lineTo(x, wave(x, H));
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.globalCompositeOperation = "source-over";
+
+    // Оновлення кроку часу для руху хвиль
+    timeOffset += 0.04;
+
+    requestAnimationFrame(animate);
+}
+
+// Запуск
+animate();
+
+</script>
+</body>
+</html>
